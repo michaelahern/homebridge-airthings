@@ -51,7 +51,7 @@
     "eslint": "^10",
     "eslint-plugin-jsonc": "^3",
     "eslint-plugin-yml": "^3",
-    "homebridge": "1.11.4",
+    "homebridge": "2.5.1",
     "rimraf": "^6",
     "typescript": "~6.0",
     "typescript-eslint": "^8"
