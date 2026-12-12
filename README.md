@@ -4,13 +4,12 @@
 [![npm](https://badgen.net/npm/v/homebridge-airthings)](https://www.npmjs.com/package/homebridge-airthings)
 [![node](https://badgen.net/npm/node/homebridge-airthings)](https://www.npmjs.com/package/homebridge-airthings)
 [![downloads](https://badgen.net/npm/dt/homebridge-airthings)](https://www.npmjs.com/package/homebridge-airthings)
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/michaelahern/homebridge-airthings)
 
 A [Homebridge](https://homebridge.io) plugin for [Airthings](https://www.airthings.com) air quality monitors via the  [Airthings Consumer API](https://consumer-api-doc.airthings.com/).
 
 ## Requirements
 
- * [Homebridge](https://homebridge.io/)
+ * [Homebridge](https://homebridge.io/) 1.11.4 or 2.x
  * One or more supported [Airthings](https://www.airthings.com/) air quality monitors
  * At least one Airthings SmartLink Hub ([View Plus](https://www.airthings.com/view-plus), [View Radon](https://www.airthings.com/view-radon))
 

@@ -1,5 +1,5 @@
 {
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:26",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -10,7 +10,7 @@
     }
   },
   "updateContentCommand": {
-    "homebridge-install": "npm install -g homebridge@1.11.4 homebridge-config-ui-x@5.22.0",
+    "homebridge-install": "npm install -g homebridge@1.11.4 homebridge-config-ui-x@5.30.2",
     "npm-install": "npm install"
   },
   "postCreateCommand": {
