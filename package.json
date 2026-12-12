@@ -44,20 +44,20 @@
   },
   "devDependencies": {
     "@eslint/js": "^10",
-    "@eslint/json": "^1",
-    "@eslint/markdown": "^8",
-    "@stylistic/eslint-plugin": "^5",
+    "@eslint/json": "^2",
+    "@eslint/markdown": "^9",
+    "@stylistic/eslint-plugin": "^6",
     "@types/node": "^22",
     "eslint": "^10",
     "eslint-plugin-jsonc": "^3",
     "eslint-plugin-yml": "^3",
-    "homebridge": "~1.11",
+    "homebridge": "1.11.4",
     "rimraf": "^6",
     "typescript": "~6.0",
     "typescript-eslint": "^8"
   },
   "engines": {
-    "homebridge": ">=1.8.5 || >=2.0.0",
-    "node": ">=22"
+    "homebridge": "^1.11.4 || ^2.0.0",
+    "node": "^22.12.0 || ^24.0.0 || ^26.0.0"
   }
 }
