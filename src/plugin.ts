@@ -7,7 +7,7 @@ export class AirthingsPlugin implements AccessoryPlugin {
     private readonly log: Logging;
 
     private readonly airthingsClient: AirthingsClient;
-    private readonly airthingsConfig: AirthingsPluginConfig;
+    private readonly airthingsConfig: ResolvedAirthingsPluginConfig;
     private readonly airthingsDevice: AirthingsDeviceInfo;
 
     private readonly informationService: Service;
@@ -37,47 +37,14 @@ export class AirthingsPlugin implements AccessoryPlugin {
 
         if (!config.serialNumber) {
             this.log.error('Missing required config value: serialNumber');
-            config.serialNumber = '0000000000';
         }
 
-        if (!config.co2DetectedThreshold) {
-            config.co2DetectedThreshold = 1000;
-        }
-
-        if (!Number.isSafeInteger(config.co2DetectedThreshold)) {
-            this.log.warn('Invalid config value: co2DetectedThreshold (not a valid integer)');
-            config.co2DetectedThreshold = 1000;
-        }
-
-        if (config.radonLeakThreshold && !Number.isSafeInteger(config.radonLeakThreshold)) {
-            this.log.warn('Invalid config value: radonLeakThreshold (not a valid integer)');
-            config.radonLeakThreshold = undefined;
-        }
-
-        if (!config.debug) {
-            config.debug = false;
-        }
-
-        if (!config.refreshInterval) {
-            config.refreshInterval = 150;
-        }
-
-        if (!Number.isSafeInteger(config.refreshInterval)) {
-            this.log.warn('Invalid config value: refreshInterval (not a valid integer)');
-            config.refreshInterval = 150;
-        }
-
-        if (config.refreshInterval < 60) {
-            this.log.warn('Invalid config value: refreshInterval (<60s may cause rate limiting)');
-            config.refreshInterval = 60;
-        }
-
+        this.airthingsConfig = this.resolveConfig(config);
         this.airthingsClient = new AirthingsClient({
-            clientId: config.clientId ?? '',
-            clientSecret: config.clientSecret ?? ''
+            clientId: this.airthingsConfig.clientId ?? '',
+            clientSecret: this.airthingsConfig.clientSecret ?? ''
         });
-        this.airthingsConfig = config;
-        this.airthingsDevice = getAirthingsDeviceInfoBySerialNumber(config.serialNumber);
+        this.airthingsDevice = getAirthingsDeviceInfoBySerialNumber(this.airthingsConfig.serialNumber);
 
         this.log.info(`Device Model: ${this.airthingsDevice.model}`);
         this.log.info(`Serial Number: ${this.airthingsConfig.serialNumber}`);
@@ -97,8 +64,8 @@ export class AirthingsPlugin implements AccessoryPlugin {
         this.informationService = new api.hap.Service.AccessoryInformation()
             .setCharacteristic(api.hap.Characteristic.Manufacturer, 'Airthings')
             .setCharacteristic(api.hap.Characteristic.Model, this.airthingsDevice.model)
-            .setCharacteristic(api.hap.Characteristic.Name, config.name)
-            .setCharacteristic(api.hap.Characteristic.SerialNumber, config.serialNumber)
+            .setCharacteristic(api.hap.Characteristic.Name, this.airthingsConfig.name)
+            .setCharacteristic(api.hap.Characteristic.SerialNumber, this.airthingsConfig.serialNumber)
             .setCharacteristic(api.hap.Characteristic.FirmwareRevision, 'Unknown');
 
         // HomeKit Battery Service
@@ -177,7 +144,44 @@ export class AirthingsPlugin implements AccessoryPlugin {
         this.refreshCharacteristics(api);
         setInterval(async () => {
             await this.refreshCharacteristics(api);
-        }, config.refreshInterval * 1000);
+        }, this.airthingsConfig.refreshInterval * 1000);
+    }
+
+    /**
+     * Applies defaults and validation to a copy of the config, leaving the
+     * object Homebridge passed in untouched.
+     */
+    private resolveConfig(config: AirthingsPluginConfig): ResolvedAirthingsPluginConfig {
+        let co2DetectedThreshold = config.co2DetectedThreshold || 1000;
+        if (!Number.isSafeInteger(co2DetectedThreshold)) {
+            this.log.warn('Invalid config value: co2DetectedThreshold (not a valid integer)');
+            co2DetectedThreshold = 1000;
+        }
+
+        let radonLeakThreshold = config.radonLeakThreshold;
+        if (radonLeakThreshold && !Number.isSafeInteger(radonLeakThreshold)) {
+            this.log.warn('Invalid config value: radonLeakThreshold (not a valid integer)');
+            radonLeakThreshold = undefined;
+        }
+
+        let refreshInterval = config.refreshInterval || 150;
+        if (!Number.isSafeInteger(refreshInterval)) {
+            this.log.warn('Invalid config value: refreshInterval (not a valid integer)');
+            refreshInterval = 150;
+        }
+        if (refreshInterval < 60) {
+            this.log.warn('Invalid config value: refreshInterval (<60s may cause rate limiting)');
+            refreshInterval = 60;
+        }
+
+        return {
+            ...config,
+            serialNumber: config.serialNumber || '0000000000',
+            co2DetectedThreshold,
+            radonLeakThreshold,
+            debug: config.debug ?? false,
+            refreshInterval
+        };
     }
 
     getServices(): Service[] {
@@ -211,10 +215,6 @@ export class AirthingsPlugin implements AccessoryPlugin {
     }
 
     async getLatestSensorResult() {
-        if (this.airthingsConfig.serialNumber == undefined) {
-            return;
-        }
-
         try {
             const sensorResults = await this.airthingsClient.getSensors(SensorUnits.Metric, [this.airthingsConfig.serialNumber]);
 
@@ -445,3 +445,10 @@ interface AirthingsPluginConfig extends AccessoryConfig {
     debug?: boolean;
     refreshInterval?: number;
 }
+
+type ResolvedAirthingsPluginConfig = AirthingsPluginConfig & {
+    serialNumber: string;
+    co2DetectedThreshold: number;
+    debug: boolean;
+    refreshInterval: number;
+};
